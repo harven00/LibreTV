@@ -1,12 +1,14 @@
 import type { LiveSourceConfig } from './types';
+import builtinSources from './builtin-sources.json';
 
 /**
  * 部署者通过 DEFAULT_LIVE_SOURCES 环境变量预置的直播源（M3U 订阅）。
  * 格式为 JSON 数组：[{"name":"源名","url":"https://.../list.m3u","epg":"https://.../epg.xml.gz"}]
+ * 未配置环境变量时使用 builtin-sources.json 里的内置直播源；配置为空字符串则不下发任何直播源。
  * 解析失败时告警并整体忽略，不影响站点运行。模式与 env-sources.ts 对齐。
  */
 export function getEnvLiveSources(): LiveSourceConfig[] {
-  const raw = process.env.DEFAULT_LIVE_SOURCES;
+  const raw = process.env.DEFAULT_LIVE_SOURCES ?? JSON.stringify(builtinSources.liveSources);
   if (!raw || !raw.trim()) return [];
   try {
     const parsed: unknown = JSON.parse(raw);

@@ -1,12 +1,14 @@
 import type { SourceConfig } from './types';
+import builtinSources from './builtin-sources.json';
 
 /**
  * 部署者通过 DEFAULT_SOURCES 环境变量预置的采集站。
  * 格式为 JSON 数组：[{"name":"源名","url":"https://.../api.php/provide/vod","detail":"https://...","isAdult":false}]
+ * 未配置环境变量时使用 builtin-sources.json 里的内置采集站；配置为空字符串则不下发任何采集站。
  * 解析失败时告警并整体忽略，不影响站点运行。
  */
 export function getEnvSources(): SourceConfig[] {
-  const raw = process.env.DEFAULT_SOURCES;
+  const raw = process.env.DEFAULT_SOURCES ?? JSON.stringify(builtinSources.sources);
   if (!raw || !raw.trim()) return [];
   try {
     const parsed: unknown = JSON.parse(raw);
